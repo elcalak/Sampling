@@ -10,6 +10,8 @@ Suggest:
 Compile in environment: Use Environment.sh to install all dependencies
 This file needs tk pack for work if you dont have this pack use (in Arch): sudo pacman -S tk
 
+This is the refactorization to menu-old.old
+
 """
 
 import os #Import os library
@@ -18,9 +20,10 @@ from rich.console import Console #Import rich library as r for better terminal o
 import audio_bank as ab #Call the module from Control audio banks
 import record_sample as rs #Call the module from Record Samples
 import play_modes as pm #Call the module from Play Modes
-import edit_sample as es #Call the module from Edit Samples
+import edit_sample as es #Call the module from Edit Sample
 
 class Menu: #Start class Menu
+
     """
     This class manages the main user interface and navigation for the Sampling project.
     It provides nested menus for recording samples, editing audio, managing audio banks,
@@ -63,9 +66,43 @@ class Menu: #Start class Menu
         console.print("2. Audio Bank Menu", style = "bold magenta", justify = "full")
         console.print("0. Exit", style = "bold red", justify = "full") #Print option 3
 
+        option = console.input("\n[bold]Enter option number:[/bold] ")
+        option = self.verify(option)
+
+        if (option or option == 0) and (0 <= option <= 2):
+
+            self.menu_modes(option)
+
+        else:
+
+            #Print error message if input is not a number
+            console.print("[bold red]Invalid option, please enter a number[/bold red]")
+            sleep(1) #Sleep 1 second to read error menssage
+            self.__init__()
+
     #End contructor
 
-    def menu_controls(self, option): #Start function menucontrols with option parameter
+    def verify(self, option): #Start function verify with option parameter
+
+        """
+        Verify user inputs and if that input is interger
+        return the option as integer, if not return None to indicate invalid input.
+        """
+
+        try: #Try to convert option to integer and return it if successful
+
+            option = int(option) #Convert option to integer
+
+            return option #Return option if conversion is successful
+
+        except ValueError: #If conversion fails, print error message and return None
+
+            return None #Return none if conversion fails
+
+    #End verify
+
+    def menu_modes(self, option):
+
         """
         Processes the user's selection from the main menu and navigates to either 
         the Sample Menu, the Audio Bank Menu, or exits the application.
@@ -106,8 +143,21 @@ class Menu: #Start class Menu
             console.print("0. Back", style = "bold yellow", justify = "full") #Print option 3
 
             #Input new option number
-            new_option = int(console.input("\n[bold]Enter option number:[/bold] "))
-            self.menu_sample(new_option) #Call MenuSample function with new option parameter
+            new_option = console.input("\n[bold]Enter option number:[/bold] ")
+
+            new_option = self.verify(new_option) #Verify if the input is a valid integer option
+
+            if (new_option or new_option == 0) and (0 <= new_option <= 4):
+
+                self.menu_sampler(new_option)
+            
+            else:
+
+                #Print error message if input is not a number
+                console.print("[bold red]Invalid option, please enter a number[/bold red]")
+                sleep(1) #Sleep 1 second to read error menssage
+                self.menu_modes(1) #Return to Sampler menu
+
 
         elif option == 2: #Else if option is 2
 
@@ -138,8 +188,20 @@ class Menu: #Start class Menu
             console.print("0. Back", style="bold yellow", justify = "full") #Print option 3
 
             #Input new option number
-            new_option = int(console.input("\n[bold]Enter option number:[/bold] "))
-            self.menu_bank(new_option) #Call MenuBank function with new option parameter
+            new_option = console.input("\n[bold]Enter option number:[/bold] ")
+
+            new_option = self.verify(new_option) #Verify if the input is a valid integer option
+
+            if (new_option or new_option == 0) and (0 <= new_option <= 2):
+
+                self.menu_bank(new_option)
+            
+            else:
+
+                #Print error message if input is not a number
+                console.print("[bold red]Invalid option, please enter a number[/bold red]")
+                sleep(1) #Sleep 1 second to read error menssage
+                self.menu_modes(2) #Return to Sampler menu
 
         elif option == 0: #Else if option is 0
 
@@ -148,18 +210,10 @@ class Menu: #Start class Menu
             os.system('clear' if os.name == 'posix' else 'cls') #Clear the terminal screen
             exit() #Exit the program
 
-        else: #Else
+    #End menu_modes
 
-            print("Invalid option") #Print invalid option message
+    def menu_sampler(self, option):
 
-            #Input new option number
-            new_option = int(console.input("\n[bold]Enter option number:[/bold] "))
-            #Call menucontrols function again with new option parameter
-            self.menu_controls(new_option)
-
-    #End MenuControls
-
-    def menu_sample(self, option): #Start function menusample with option parameter
         """
         Handles the logic for the Sample Menu, allowing users to record from 
         microphone/desktop, chop existing samples, or access the audio effects submenu.
@@ -170,6 +224,8 @@ class Menu: #Start class Menu
         if option == 1: #If option is 1
 
             print("Record Mic Sample selected") #Print record sample selected message
+
+            recorder = rs.RecordSamp() #Create object RecordSamp from RecordSamp module
             console.clear() #Clear the terminal screen
 
             title = r"""
@@ -189,12 +245,22 @@ class Menu: #Start class Menu
             #Print rule with rich library
             console.rule(title = "Back to: Sampler Menu", characters = "=")
 
-            option = int(console.input("\n[bold]Select time rec: [/bold]")) #Input option number
-            #Call RecMic function from RecordSamp module with duration parameter
-            rs.RecordSamp.rec_mic(duration=option)
+            new_option = console.input("\n[bold]Select time rec: [/bold]") #Input option number
 
-            #Call menucontrols function with option 1 parameter to show sample menu again
-            self.menu_controls(1)
+            new_option = self.verify(new_option) #Verify if the input is a valid integer option
+
+            if (new_option or new_option == 0) and (0 <= new_option):
+
+                recorder.rec_mic(duration = new_option)
+                self.menu_modes(1)
+
+            else:
+
+                #Print error message if input is not a number
+                console.print("[bold red]Invalid option, please enter a number[/bold red]")
+                sleep(1) #Sleep 1 second to read error menssage
+                self.menu_sampler(1) #Call MenuSample function again with option 1 parameter to show record mic menu again
+
 
         elif option == 2: #Else if option is 2
 
@@ -218,7 +284,7 @@ class Menu: #Start class Menu
             #Print rule with rich library
             console.rule(title = "Back to: Sampler Menu", characters = "=")
 
-            print("WIP Coming soon...") #Print coming soon message
+            console.print("WIP Coming soon...", style="bold yellow", justify = "center") #Print coming soon message
             sleep(3) #Sleep 3 seconds
 
             #Input option number
@@ -227,7 +293,7 @@ class Menu: #Start class Menu
             #rs.RecordSamp.RecDesk(duration=option)
 
             #Call menucontrols function with option 1 parameter to show sample menu again
-            self.menu_controls(1)
+            self.menu_modes(1)
 
         elif option == 3: #Else if option is 3
 
@@ -255,10 +321,21 @@ class Menu: #Start class Menu
             console.rule(title = "Back to: Sampler Menu", characters = "=")
 
             #Input option number
-            option = int(console.input("\n[bold]Select number of slices: [/bold]"))
-            edit_sample.ez_chop(num_slices=option) #Call Chop function from Record
-            #Call menucontrols function with option 1 parameter to show sample menu again
-            self.menu_controls(1)
+            new_option = console.input("\n[bold]Select number of slices: [/bold]")
+
+            new_option = self.verify(new_option) #Verify if the input is a valid integer option
+
+            if (new_option or new_option == 0) and (0 <= new_option):
+
+                edit_sample.ez_chop(num_slices = new_option)
+                self.menu_modes(1)
+
+            else:
+
+                #Print error message if input is not a number
+                console.print("[bold red]Invalid option, please enter a number[/bold red]")
+                sleep(1) #Sleep 1 second to read error menssage
+                self.menu_sampler(3) #Call MenuSample function again with option 1 parameter to show record mic menu again     
 
         elif option == 4: #Else if option is 4
 
@@ -289,31 +366,32 @@ class Menu: #Start class Menu
             console.print("2. Pitch Control", style="bold green", justify = "full") #Print option 2
             console.print("0. Back", style="bold yellow", justify = "full") #Print option 3
 
-            option = int(console.input("\n[bold]Enter option number: [/bold]")) #Input option number
-            self.effects_sub_menu(option) #Call EffectsSubMenu function with option parameter
-            #Call MenuSample function with option 4 parameter
-            #to show audio effects to sample menu again
-            self.menu_sample(4)
+            #Input option number
+            new_option = console.input("\n[bold]Enter option: [/bold]")
 
-        elif option == 0: #Else if option is 0
+            new_option = self.verify(new_option) #Verify if the input is a valid integer option
 
-            print("Backing...") #Print progress message
-            #sleep(1) #Sleep 1 second
-            self.__init__() #Call init constructor to show main menu again
+            if (new_option or new_option == 0) and (0 <= new_option <= 2):
 
-            new_option = int(input("\nEnter option number: ")) #Input new option number
-            self.menu_controls(new_option) #Call menucontrols function with new option parameter
+                self.effects_menu(new_option)
+                self.menu_modes(4)                
 
-        else: #Else
+            else:
 
-            print("Invalid option") #Print invalid option message
+                #Print error message if input is not a number
+                console.print("[bold red]Invalid option, please enter a number[/bold red]")
+                sleep(1) #Sleep 1 second to read error menssage
+                self.menu_sampler(4) #Call MenuSample function again with option 1 parameter to show record mic menu again     
 
-            new_option = int(input("\nEnter option number: ")) #Input new option number
-            self.menu_sample(new_option) #Call menusample function again with new option parameter
+        elif option == 0:
 
-    #End MenuSample
+            console.print("[bold yellow]Backing...[/bold yellow]")
+            self.__init__()
 
-    def effects_sub_menu(self, option): #Start function effectsubmenu with option parameter
+    #End menu_sampler
+
+    def effects_menu(self, option):
+
         """
         Manages the audio effects submenu, providing options for applying filters 
         or pitch control to selected audio samples.
@@ -350,7 +428,7 @@ class Menu: #Start class Menu
             edit_sample.catch(True)
 
             #Call menucontrols function with option 1 parameter to show sample menu again
-            self.menu_sample(4)
+            self.menu_sampler(4)
 
         elif option == 2: #if option is 2
 
@@ -381,31 +459,22 @@ class Menu: #Start class Menu
             edit_sample.catch(False)
 
             #Call menucontrols function with option 1 parameter to show sample menu again
-            self.menu_sample(4)
+            self.menu_sampler(4)
 
-        elif option == 0: #Else if option is 0
+        elif option == 0:
 
-            print("Backing...") #Print progress message
-            #sleep(1) #Sleep 1 second
-            #Call menucontrols function with option 1 parameter to show sample menu again
-            self.menu_controls(1)
+            console.print("[bold yellow]Backing...[/bold yellow]")
+            sleep(1)
+            self.menu_modes(1)            
 
-        else: #Else
+    #End effects_menu
 
-            print("Invalid option") #Print invalid option message
-            new_option = int(input("\nEnter option number: ")) #Input new option number
-            self.effects_sub_menu(new_option) #Call EffectsSubMenu function again with new option
+    def menu_bank(self, option):
 
-    #End EffectsSubMenu
-
-    def menu_bank(self, option): #Start function menubank with option parameter
         """
         Coordinates the Audio Bank Menu, enabling users to create new sound banks, 
         load existing configurations, and subsequently enter the Play Menu.
         """
-
-        global backopt #Global variable to control back option in play menu
-        backopt = 1 #Set backopt to 1 to control back option in play
 
         audio_bank = ab.AudioBank() #Create object AudioBank from AudioBank module
         console = Console() #Create console object from rich library
@@ -437,7 +506,11 @@ class Menu: #Start class Menu
 
             #If sound is None it means that the user canceled the
             #bank creation process and we need to go back to the bank menu
-            if sound == None:
+            if sound:
+
+                self.play_menu(sound)
+
+            else:
 
                 #Print cancel message
                 console.print("" \
@@ -446,11 +519,7 @@ class Menu: #Start class Menu
                 )
                 sleep(1) #Sleep 3 seconds
                 #Call MenuBank function with option 2 parameter to show bank menu again
-                self.menu_controls(2)
-
-            self.show_play_menu() #Call ShowPlayMenu function
-            option = int(console.input("\n[bold]Enter option number: [/bold]")) #Input option number
-            self.play_menu(option, sound) #Call PlayMenu function with option parameter
+                self.menu_modes(2)
 
         elif option == 2: #Else if option is 2
 
@@ -478,7 +547,11 @@ class Menu: #Start class Menu
 
             #If sound is None it means that the user canceled the bank
             #creation process and we need to go back to the bank menu
-            if sound == None:
+            if sound:
+
+                self.play_menu(sound)
+
+            else:
 
                 #Print cancel message
                 console.print(
@@ -487,36 +560,22 @@ class Menu: #Start class Menu
                     )
                 sleep(1) #Sleep 3 seconds
                 #Call MenuBank function with option 2 parameter to show bank menu again
-                self.menu_controls(2)
+                self.menu_modes(2)
 
-            self.show_play_menu() #Call ShowPlayMenu function
-            option = int(console.input("\n[bold]Enter option number: [/bold]")) #Input option number
-            self.play_menu(option, sound) #Call PlayMenu function with option parameter
+        elif option == 0:
 
-        elif option == 0: #Else if option is 0
+            console.print("[bold yellow]Backing...[/bold yellow]")
+            self.__init__()
 
-            print("Backing...") #Print progress message
-            #sleep(1) #Sleep 1 second
-            self.__init__() #Call init constructor to show main menu again
+    #End of menu_bank
 
-            #Input new option number
-            new_option = int(console.input("\n[bold]Enter option number: [/bold]"))
-            self.menu_controls(new_option) #Call menucontrols function with new option parameter
+    def play_menu(self, sound):
 
-        else: #Else
-
-            print("Invalid option") #Print invalid option message
-
-            #Input new option number
-            new_option = int(console.input("\n[bold]Enter option number: [/bold]"))
-            self.menu_bank(new_option) #Call menubank function again with new option parameter
-
-    #End MenuBank
-
-    def show_play_menu(self): #Start function playmenu
         """
         Displays the available play modes (Finger Drumming or Step Sequencer) 
-        after an audio bank has been successfully created or loaded.
+        after an audio bank has been successfully created or loaded and 
+        executes the chosen play mode (Finger Drumming or Step Sequencer) using 
+        the provided sound bank data and handles returning to previous menus.
         """
 
         console = Console() #Create console object from rich library
@@ -547,64 +606,37 @@ class Menu: #Start class Menu
         console.print("2. Step Seq", style="bold blue", justify="full") #Print option 2
         console.print("0. Back", style="bold yellow", justify="full") #Print option 3
 
-    #End ShowPlayMenu
+        option = console.input("\n[bold]Enter option: [/bold]") #Input option number
 
-    def play_menu(self, option, sound): #Start function playmenu with option and sound parameter
-        """
-        Executes the chosen play mode (Finger Drumming or Step Sequencer) using 
-        the provided sound bank data and handles returning to previous menus.
-        """
+        option = self.verify(option) #Verify if the input is a valid integer option
 
-        os.system('clear' if os.name == 'posix' else 'cls') #Clear the terminal screen
-        play_modes = pm.PlayModes() #Create object PlayModes from PlayMode module
-        console = Console() #Create console object from rich library
+        if (option or option == 0) and (0 <= option <= 2):
 
-        if option == 1:#If option is 1:
+            os.system('clear' if os.name == 'posix' else 'cls') #Clear the terminal screen
+            play_modes = pm.PlayModes() #Create object PlayModes from PlayMode module
+            console = Console() #Create console object from rich library
 
-            #Call FingerDrum function from PlayModes object with sound parameter
-            play_modes.finger_drum(sound)
+            if option == 1:
 
-            self.show_play_menu() #Call ShowPlayMenu function
-            option = int(console.input("\n[bold]Enter option number: [/bold]")) #Input option number
-            self.play_menu(option, sound) #Call PlayMenu function with option parameter
+                #Call FingerDrum function from PlayModes object with sound parameter
+                play_modes.finger_drum(sound)
+                self.play_menu(sound) #Call ShowPlayMenu function
 
-        elif option == 2:
+            elif option == 2:
 
-            #Call StepSeq function from PlayModes object with sound parameter
-            play_modes.step_seq(sound)
+                play_modes.step_seq(sound)
+                self.play_menu(sound)
+            
+            elif option == 0:
 
-            self.show_play_menu() #Call ShowPlayMenu function
-            option = int(console.input("\n[bold]Enter option number: [/bold]")) #Input option number
-            self.play_menu(option, sound) #Call PlayMenu function with option parameter
-
-        elif option == 0: #Else if option is 0
-
-            print("Backing...") #Print progress message
-            #sleep(1) #Sleep 1 second
-
-            if backopt == 1:
-
-                #Call menucontrols function with option 2 parameter to show audio bank menu again
-                self.menu_controls(2)
-                #Input new option number
-                new_option = int(input("\n[bold]Enter option number: [/bold]"))
-                self.menu_bank(new_option) #Call MenuBank function with new option parameter
-
-            elif backopt == 0:
-
-                #Call menucontrols function with option 2 parameter to show audio bank menu again
-                self.menu_controls(1)
-                #Input new option number
-                new_option = int(input("\n[bold]Enter option number: [/bold]"))
-                self.menu_bank(new_option) #Call MenuBank function with new option parameter
+                console.print("\n[bold yellow]Backing...[/bold yellow]") #Input option number
+                self.menu_modes(2)
 
         else:
 
-            print("Invalid option") #Print invalid option message
+            #Print error message if input is not a number
+            console.print("[bold red]Invalid option, please enter a number[/bold red]")
+            sleep(1) #Sleep 1 second to read error menssage
+            self.play_menu(sound) #Call MenuSample function again with option 1 parameter to show record mic menu again
 
-            new_option = int(input("\n[bold]Enter option number: [/bold]")) #Input new option number
-            self.menu_bank(new_option) #Call menubank function again with new option parameter
-
-    #End PlayMenu
-
-#End class Menu
+    #End of play_menu

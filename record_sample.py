@@ -13,6 +13,7 @@ Compile in environment: Use Environment.sh to install all dependencies
 
 import os #Call the module os to control path files
 import datetime #Call the module datetime to control date
+from time import sleep #Call the function sleep from the module time to control time
 import sounddevice as sd #Call the module sounddevice as sd for record audio
 import numpy as np #Call numpy for control of audio arrays
 from scipy.io.wavfile import write #Call function write from the module scipy
@@ -41,6 +42,14 @@ class RecordSamp: #Start class RecordSamp
         The recorded audio is saved to a WAV file in the "Records" directory with a unique filename
         based on the current timestamp.
         """
+
+        if duration <= 0: #Validate duration
+
+            print("Duration must be a positive number.") #Print invalid duration message
+            sleep(2) #Wait 2 seconds
+
+            return None #Return none if invalid duration
+
         print(f"Starting record of {duration} seconds...") #Print start record message
 
         try: #Init try

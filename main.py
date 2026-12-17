@@ -40,8 +40,4 @@ console.rule(title = "Christopher G. Linares", characters = "=") #Print rule wit
 
 while True:
 
-    menu = menu.Menu() #Create object Menu
-
-    opti = int(console.input("\n[bold]Enter option number: [/bold]")) #Input option number
-
-    menu.menu_controls(opti) #Call menucontrols function with option parameter
+    menu = menu.Menu()
