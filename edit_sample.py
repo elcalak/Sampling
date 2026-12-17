@@ -150,7 +150,7 @@ class EditSamp:
             print("No file selected.") #Print no file selected message
             sleep(1) #Sleep 1 second
 
-            #return None #Return None if no file is selected
+            return None #Return None if no file is selected
 
         if launch: #If launch is true, it means the function was called from the main menu
 

@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.1 Chrome/142.0.7444.265 Electron/39.8.10 Safari/537.36">
   <diagram name="Page-1" id="b3G-B7nNs5VzzFyRZ53b">
-    <mxGraphModel dx="1810" dy="1690" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="2590" dy="2170" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -244,7 +244,7 @@
         <mxCell id="mHOKNYWscjMgHd8PgnZM-2" edge="1" parent="1" source="HvE8du-iBhwULAm8Nwnn-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="mHOKNYWscjMgHd8PgnZM-1" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="HvE8du-iBhwULAm8Nwnn-1" parent="1" style="whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;rounded=1;" value="Bug fixes" vertex="1">
+        <mxCell id="HvE8du-iBhwULAm8Nwnn-1" parent="1" style="whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;" value="Bug fixes" vertex="1">
           <mxGeometry height="60" width="120" x="460" y="500" as="geometry" />
         </mxCell>
         <mxCell id="HvE8du-iBhwULAm8Nwnn-7" edge="1" parent="1" source="HvE8du-iBhwULAm8Nwnn-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="7MXhFkBcEFwlxvTN7Eok-1" value="">
